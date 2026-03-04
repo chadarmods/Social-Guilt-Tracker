@@ -1,0 +1,210 @@
+RORK PROMPT: “Guilt Counter (Instagram) – Group Tracker App”
+
+You are Rork AI acting as a senior mobile engineer + product designer. Build an MVP cross-platform mobile app.
+
+1) App Concept
+
+Create a mobile app called Guilt Counter. It’s a manual “Instagram opens” counter for a friend group (max 10 members). Each time someone uses Instagram, they open the app and tap +1 to log a guilt event. Everyone in the group can see each other’s weekly totals + a simple chart.
+
+Important: This is NOT automatic tracking of Instagram usage. It’s manual check-ins only.
+
+2) Target Platforms + Stack (choose defaults and implement)
+
+Build for iOS + Android
+
+Use Expo React Native (TypeScript) for the app
+
+Use Firebase for backend:
+
+Firebase Auth (passwordless preferred)
+
+Firestore database
+
+Firestore security rules
+
+If Rork supports an alternative stack better, it may choose it, but it MUST explain why and still deliver an installable iOS/Android app quickly.
+
+3) Core User Stories (MVP)
+Identity / Login
+
+As a user, I can sign in so the app knows who I am.
+
+Use Firebase Auth (prefer phone OTP; if too hard, use email link or email+password as fallback).
+
+After sign-in, I have a profile field: displayName (editable).
+
+Groups (max 10)
+
+As a user, I can create a group (name) and receive a join code.
+
+As a user, I can join a group using a join code.
+
+Group membership is limited to 10 users.
+
+Only group members can view group data.
+
+Home Dashboard
+
+Shows greeting: “Hey, {displayName}”
+
+Shows my weekly Instagram count
+
+Large +1 button logs a new event and updates totals
+
+Shows a leaderboard of group members sorted by weekly total
+
+Shows a simple chart (bar chart is fine) of weekly totals per member for the current week
+
+History (simple)
+
+Show my totals for the last 8 weeks (list or chart).
+
+Group history is optional; prioritize individual history first.
+
+4) Weekly Logic (must be correct)
+
+Week definition: Monday 00:00 → Sunday 23:59 Asia/Kolkata
+
+Store guilt logs as events with server timestamp.
+
+Each event must include a computed weekId like YYYY-WW (ISO-ish) or YYYY-MM-DD of Monday start date.
+
+Ensure all clients compute week consistently (prefer server timestamp + deterministic weekId logic in app).
+
+5) Firestore Data Model (implement this or propose equivalent)
+
+users/{uid}:
+
+displayName
+
+groupId
+
+createdAt
+
+groups/{groupId}:
+
+name
+
+joinCode
+
+createdAt
+
+memberIds: string[]
+
+groups/{groupId}/events/{eventId}:
+
+userId
+
+type: "instagram"
+
+createdAt (server timestamp)
+
+weekId (string)
+
+6) Permissions + Security (must implement)
+
+Implement Firestore Security Rules:
+
+Users can read/write their own user doc
+
+Only group members can read group doc + events
+
+Only group members can create events
+
+Users can only create events where userId == request.auth.uid
+
+Validate type == "instagram"
+
+Validate weekId exists
+
+Enforce max 10 group members when joining (if rules-only enforcement is too hard, enforce in app + add best-effort rules)
+
+7) Screens (MVP)
+
+Welcome / Login
+
+Create or Join Group
+
+Home Dashboard (greeting, +1, chart, leaderboard)
+
+History (last 8 weeks)
+
+Profile (edit displayName, sign out, optionally leave group)
+
+Use React Navigation.
+
+8) Widget (Explicitly Optional)
+
+Nice-to-have: a home screen widget with a +1 action.
+If widget is too complex for MVP, SKIP it and create a section “Widget Next Steps” explaining:
+
+iOS: WidgetKit + App Intents approach
+
+Android: AppWidget / Glance approach
+
+How it would call into the app/backend to log +1
+
+9) Deliverables
+
+You must output:
+
+Full source code (Expo RN TypeScript)
+
+Firebase setup guide:
+
+create Firebase project
+
+enable Auth provider
+
+create Firestore
+
+copy config to app
+
+deploy security rules
+
+Local run instructions:
+
+npm install
+
+npx expo start
+
+Short README:
+
+app overview
+
+architecture summary
+
+how weekly counting works
+
+screenshots placeholders
+
+10) UI Requirements
+
+Clean minimal UI
+
+Home has a prominent +1 button
+
+Leaderboard is readable
+
+Chart can be simple (bar chart library acceptable)
+
+11) Acceptance Criteria (must pass)
+
+2+ users can join same group and see each other totals
+
+Tapping +1 increases my weekly total and updates leaderboard
+
+Weekly totals reset automatically when week changes (by weekId logic)
+
+Non-members cannot read group data
+
+App works on both iOS and Android in Expo
+
+12) Questions (ask only if required)
+
+If you must ask questions, limit to:
+
+Auth method preference (phone/email)
+
+Default week start confirmation (already specified as Monday Asia/Kolkata)
+Otherwise choose sensible defaults and proceed.
